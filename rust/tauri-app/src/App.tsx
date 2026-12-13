@@ -239,6 +239,25 @@ function Mappings({ core, reconnect, zh }: { core: CoreStatus; reconnect: () => 
 
 function DjiMicCard({ status, zh }: { status: DjiMicStatus; zh: boolean }) {
   const [settingMessage, setSettingMessage] = useState("");
+  const [probeAddr, setProbeAddr] = useState("ffff");
+  const [probeCmd, setProbeCmd] = useState("10");
+  const [probeVal, setProbeVal] = useState("1");
+  const [probeOut, setProbeOut] = useState<DjiMicStatus | null>(null);
+  const [probeMsg, setProbeMsg] = useState("");
+  const sendProbe = async () => {
+    const address = parseInt(probeAddr, 16);
+    const command = parseInt(probeCmd, 16);
+    const value = parseInt(probeVal, 16);
+    if (Number.isNaN(address) || Number.isNaN(command) || Number.isNaN(value)) { setProbeMsg(zh ? "地址/命令/值必须是十六进制数" : "addr/cmd/val must be hex"); return; }
+    setProbeMsg(zh ? "发送中…" : "Sending…");
+    try {
+      const out = await invoke<DjiMicStatus>("dji_probe", { address, command, value });
+      setProbeOut(out);
+      setProbeMsg(zh ? "已发送" : "Sent");
+    } catch (error) {
+      setProbeMsg(String(error));
+    }
+  };
   const level = status.inputLevel ?? 0;
   const battery = status.batteryLevel == null ? "—" : `${status.batteryLevel} / 7`;
   const yesNo = (value: boolean | null | undefined) => value == null ? "—" : value ? (zh ? "开启" : "On") : (zh ? "关闭" : "Off");
@@ -298,6 +317,19 @@ function DjiMicCard({ status, zh }: { status: DjiMicStatus; zh: boolean }) {
           {detail(zh ? "自动关机" : "Auto off", common?.autoOff, "tx", "autoOff")}{detail(zh ? "关闭麦克风灯" : "Mic LED off", common?.micLedOff, "tx", "micLedOff")}
         </div></section>
       </div>}
+    <details className="djiProbe"><summary>{zh ? "协议探测（开发）" : "Protocol probe (dev)"}</summary>
+      <div className="probePanel">
+        <div className="probeRow"><label>addr 0x<input value={probeAddr} onChange={e => setProbeAddr(e.target.value)} size={4}/></label><label>cmd 0x<input value={probeCmd} onChange={e => setProbeCmd(e.target.value)} size={2}/></label><label>val<input value={probeVal} onChange={e => setProbeVal(e.target.value)} size={2}/></label><button onClick={sendProbe} disabled={!status.receiverConnected}>{zh ? "发送" : "Send"}</button></div>
+        <div className="probeReadout">
+          <span>TX connected: <b className={probeOut?.tx1Connected ? "ok" : "off"}>{probeOut?.tx1Connected ? "true" : "false"}</b></span>
+          <span>Battery: <b>{probeOut?.batteryLevel ?? "—"}</b></span>
+          <span>Charging: <b>{probeOut?.charging == null ? "—" : String(probeOut.charging)}</b></span>
+          <span>Input: <b>{probeOut?.inputLevel ?? "—"}</b></span>
+          <span>RX: <b>{probeOut?.receiverConnected ? "on" : "off"}</b></span>
+        </div>
+        {probeMsg && <div className="probeMsg">{probeMsg}</div>}
+      </div>
+    </details>
     <details className="djiLicense"><summary>{zh ? "协议来源与许可" : "Protocol source & license"}</summary><pre>{djiMicNotice}</pre></details>
   </aside>;
 }

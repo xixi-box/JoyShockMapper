@@ -154,6 +154,24 @@ impl DjiMicMonitor {
             .send(DjiSettingCommand { address, command, value: encoded })
             .map_err(|_| "DJI Mic 状态线程未运行".to_owned())
     }
+
+    /// Experimental probe used to reverse the protocol: sends an arbitrary
+    /// address/command/value to the receiver, waits for the next status packet
+    /// to be parsed, and returns the resulting state snapshot. The device
+    /// ignores unrecognized commands (the protocol only accepts verified
+    /// settings), so this is safe to iterate over a range of addresses.
+    pub fn probe(&self, address: u16, command: u8, value: u8) -> Result<DjiMicStatus, String> {
+        let before = self.status();
+        if !before.receiver_connected {
+            return Err("DJI Mic 接收器未连接".into());
+        }
+        self.commands
+            .send(DjiSettingCommand { address, command, value })
+            .map_err(|_| "DJI Mic 状态线程未运行".to_owned())?;
+        // Give the receiver time to react and push a status packet back.
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        Ok(self.status())
+    }
 }
 
 impl Drop for DjiMicMonitor {

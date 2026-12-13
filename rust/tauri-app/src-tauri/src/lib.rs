@@ -41,6 +41,17 @@ fn set_dji_mic_setting(
 
 #[cfg(windows)]
 #[tauri::command]
+fn dji_probe(
+    monitor: State<'_, dji_mic::DjiMicMonitor>,
+    address: u16,
+    command: u8,
+    value: u8,
+) -> Result<dji_mic::DjiMicStatus, String> {
+    monitor.probe(address, command, value)
+}
+
+#[cfg(windows)]
+#[tauri::command]
 fn reconnect_controllers(core: State<'_, embedded_core::EmbeddedCore>) -> Result<(), String> {
     core.command("RECONNECT_CONTROLLERS MERGE")
 }
@@ -392,6 +403,7 @@ pub fn run() {
 			, create_launch_focus_action
 			, get_dji_mic_status
 			, set_dji_mic_setting
+			, dji_probe
         ])
 		.build(tauri::generate_context!())
 		.expect("failed to build JoyShockMapper Tauri shell");

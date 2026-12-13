@@ -149,3 +149,19 @@
 .feelReadout small{display:block;color:#6a6a6a;font-size:9px;font-weight:700}
 .feelReadout strong{display:block;margin-top:4px;color:#e60012;font-size:16px}
 .feelReadout em{font-style:normal;font-size:10px;color:#8a8a8a}
+
+/* DJI protocol probe (dev tool) */
+.djiProbe{margin:0 14px 10px;font-size:9px}
+.djiProbe>summary{color:#e60012;cursor:pointer;padding:4px 8px;border:1px solid #e60012;border-radius:6px;background:#fff5f3;font-weight:700}
+.probePanel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #e3e5e8;border-radius:8px;background:#fafafa;margin-top:8px}
+.probeRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.probeRow label{display:inline-flex;align-items:center;gap:4px;color:#4a4a4a;font-weight:700;font-family:ui-monospace,Consolas,monospace;font-size:10px}
+.probeRow input{width:44px;padding:4px 6px;border:1px solid #e3e5e8;border-radius:6px;background:#fff;color:#1a1a1a;font-family:ui-monospace,Consolas,monospace;font-size:11px}
+.probeRow button{padding:5px 12px;border:1px solid #e60012;border-radius:6px;background:#e60012;color:#fff;font-weight:800;cursor:pointer}
+.probeRow button:disabled{opacity:.4;cursor:not-allowed}
+.probeReadout{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.probeReadout span{padding:6px 8px;border:1px solid #e3e5e8;border-radius:6px;background:#fff;color:#4a4a4a;font-size:10px}
+.probeReadout b{display:block;margin-top:3px;color:#1a1a1a;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.probeReadout b.ok{color:#00c8f0}
+.probeReadout b.off{color:#e60012}
+.probeMsg{color:#6a6a6a;font-size:10px}

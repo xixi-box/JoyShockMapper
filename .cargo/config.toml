@@ -1,0 +1,4 @@
+[target.x86_64-pc-windows-msvc]
+# The embedded C++ core is built with /MT. Keep Rust and the vendored libusb
+# telemetry reader on the same CRT to avoid mixing allocator/runtime families.
+rustflags = ["-C", "target-feature=+crt-static"]
